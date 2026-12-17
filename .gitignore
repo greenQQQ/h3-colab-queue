@@ -1,0 +1,15 @@
+# whitelist: only the tool itself is tracked
+/*
+!/.gitignore
+!/.gitattributes
+!/*.py
+!/*.md
+!/*.html
+!/*.bat
+!/LICENSE
+!/tests/
+!/examples/
+examples/**/out/
+examples/**/inputs/
+**/.h3q_*
+__pycache__/

@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Colab H3 狀態</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f4f6fb; --card: #ffffff; --alt: #eef2f8; --line: #d6deeb; --text: #162033; --muted: #5b6a82;
+    --accent: #2563eb; --ok: #047857; --ok-bg: #ecfdf5; --warn: #b45309; --warn-bg: #fff7ed;
+    --bad: #b91c1c; --bad-bg: #fef2f2;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0e131d; --card: #161d2b; --alt: #1d2638; --line: #2a364d; --text: #e8eef9; --muted: #97a6c1;
+      --accent: #4f8cff; --ok: #4ade80; --ok-bg: #102a22; --warn: #fbbf24; --warn-bg: #2b1d12;
+      --bad: #f87171; --bad-bg: #2d1416;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 system-ui, "Microsoft JhengHei", sans-serif; background: var(--bg); color: var(--text); }
+  header { display: flex; align-items: center; gap: 12px; padding: 14px 22px; border-bottom: 1px solid var(--line); background: var(--card); }
+  header h1 { margin: 0; font-size: 1.15rem; }
+  header .sub { color: var(--muted); font-size: .85rem; }
+  main { display: grid; grid-template-columns: minmax(280px, 340px) 1fr; gap: 16px; padding: 16px 22px; max-width: 1400px; margin: 0 auto; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin-bottom: 16px; }
+  .card h2 { margin: 0 0 10px; font-size: 1rem; display: flex; align-items: center; gap: 8px; }
+  .card h2 .grow { flex: 1; }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .stat { background: var(--alt); border-radius: 8px; padding: 8px 10px; }
+  .stat b { display: block; font-size: 1.35rem; }
+  .stat span { color: var(--muted); font-size: .8rem; }
+  .muted { color: var(--muted); font-size: .85rem; }
+  button { font: inherit; font-size: .85rem; border: 1px solid var(--line); background: var(--alt); color: var(--text);
+           border-radius: 7px; padding: 4px 10px; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.danger { color: var(--bad); border-color: var(--bad); background: transparent; }
+  button:disabled { opacity: .5; cursor: default; }
+  .rt { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-top: 1px solid var(--line); font-size: .88rem; }
+  .rt .name { flex: 1; word-break: break-all; }
+  .pill { display: inline-block; padding: 1px 10px; border-radius: 999px; font-size: .8rem; background: var(--alt); color: var(--muted); }
+  .pill.ok { background: var(--ok-bg); color: var(--ok); } .pill.warn { background: var(--warn-bg); color: var(--warn); }
+  .pill.bad { background: var(--bad-bg); color: var(--bad); } .pill.run { background: var(--accent); color: #fff; }
+  .banner { border-radius: 8px; padding: 9px 12px; margin: 10px 0; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: .9rem; }
+  .banner.warn { background: var(--warn-bg); color: var(--warn); } .banner.ok { background: var(--ok-bg); color: var(--ok); }
+  .banner.bad { background: var(--bad-bg); color: var(--bad); }
+  .banner .grow { flex: 1; }
+  .stepper { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+  .step { font-size: .8rem; padding: 3px 10px; border-radius: 999px; background: var(--alt); color: var(--muted); }
+  .step.done { background: var(--ok-bg); color: var(--ok); } .step.now { background: var(--accent); color: #fff; }
+  .meta { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 6px 14px; font-size: .88rem; margin: 6px 0 4px; }
+  .meta span { color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; font-size: .88rem; margin-top: 8px; }
+  th, td { text-align: left; padding: 6px 6px; border-top: 1px solid var(--line); vertical-align: middle; }
+  th { color: var(--muted); font-weight: 500; }
+  progress { width: 120px; height: 9px; vertical-align: middle; accent-color: var(--accent); }
+  .videos { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin-top: 8px; }
+  .videos figure { margin: 0; } .videos video { width: 100%; max-height: 380px; border-radius: 8px; background: #000; }
+  .videos figcaption { font-size: .8rem; color: var(--muted); }
+  pre.log { background: var(--alt); border-radius: 8px; padding: 10px; max-height: 340px; overflow: auto; font: 12.5px/1.45 ui-monospace, Consolas, monospace; white-space: pre-wrap; margin: 0; }
+  .hist { width: 100%; text-align: left; display: flex; gap: 8px; align-items: center; margin-top: 6px; padding: 7px 9px; }
+  .hist.sel { border-color: var(--accent); }
+  .hist .grow { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .actions { font-size: .8rem; color: var(--muted); margin-top: 8px; }
+  dialog { border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--text); max-width: 420px; }
+  dialog::backdrop { background: rgba(0,0,0,.45); }
+  dialog .row { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Colab H3 狀態</h1>
+  <span class="sub">h3-colab-skill 外掛 · 只在這台電腦上 · 每 5 秒更新</span>
+  <span class="grow" style="flex:1"></span>
+  <span id="clock" class="sub"></span>
+</header>
+<main>
+  <div>
+    <section class="card" aria-labelledby="acctH">
+      <h2 id="acctH"><span class="grow">帳號與機器</span><button id="btnRefresh">重新查詢</button></h2>
+      <div class="stats">
+        <div class="stat"><b id="units">–</b><span>剩餘運算單元</span></div>
+        <div class="stat"><b id="rate">–</b><span>扣點速率（每小時）</span></div>
+      </div>
+      <div class="stats" style="margin-top:8px">
+        <div class="stat"><b id="emptyAt">–</b><span>照最近用量，預估用完</span></div>
+        <div class="stat"><b id="nextRefill">–</b><span>下次發點數</span></div>
+      </div>
+      <div id="forecast" class="muted" style="margin-top:6px;font-size:.85rem;line-height:1.5"></div>
+      <div id="acctNote" class="muted" style="margin-top:8px"></div>
+      <div id="runtimes" style="margin-top:8px"></div>
+      <div style="margin-top:10px"><button id="btnStopAll" class="danger" hidden>全部關機</button></div>
+      <div id="actions" class="actions"></div>
+    </section>
+    <section class="card" aria-labelledby="histH">
+      <h2 id="histH">批次紀錄</h2>
+      <div id="history" class="muted">還沒有批次。</div>
+    </section>
+  </div>
+  <div>
+    <section class="card" aria-labelledby="runH">
+      <h2 id="runH"><span class="grow" id="runTitle">目前沒有批次</span><span id="phasePill" class="pill">–</span>
+        <button id="btnCancel" class="danger" hidden>停止這批並關機</button></h2>
+      <div id="stepper" class="stepper"></div>
+      <div id="banner"></div>
+      <div id="meta" class="meta"></div>
+      <table id="jobs" hidden><thead><tr><th>影片</th><th>規格</th><th>狀態</th><th>進度</th><th>耗時</th></tr></thead><tbody></tbody></table>
+      <div id="videos" class="videos"></div>
+    </section>
+    <section class="card" aria-labelledby="logH">
+      <h2 id="logH"><span class="grow">執行紀錄（run.log）</span>
+        <label class="muted"><input type="checkbox" id="follow" checked> 自動捲到最新</label>
+        <button id="btnCopy">複製</button></h2>
+      <pre id="log" class="log">–</pre>
+    </section>
+  </div>
+</main>
+<dialog id="confirm"><p id="confirmText"></p><div class="row"><button id="cNo">取消</button><button id="cYes" class="primary">確定</button></div></dialog>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let selected = null, last = null;
+
+const PHASES = {
+  starting: ["準備中", ""], opening: ["開機中", "run"], waiting_gpu: ["等 GPU 空位", "warn"],
+  uploading: ["上傳中", "run"], running: ["執行中", "run"], stopping: ["關機中", "run"],
+  done: ["完成，已關機", "ok"], failed: ["失敗，已關機", "bad"], kept: ["完成，機器留著", "warn"],
+  gave_up: ["沒開機", "warn"], cancelled: ["已停止", "warn"],
+  ended_done: ["完成（程式提早關掉）", "ok"], ended: ["已中斷（程式被關掉）", "bad"],
+};
+const STEPS = ["等 GPU", "開機上傳", "安裝", "下載模型", "生成", "下載回電腦", "關機"];
+
+function stepIndex(r) {
+  const p = r.live.phase, st = (r.live.remote || {}).stage || "";
+  if (p === "waiting_gpu" || p === "opening" || p === "starting") return 0;
+  if (p === "uploading") return 1;
+  if (p === "running") {
+    if (st === "models") return 3;
+    if (st === "generating") return 4;
+    if (st === "finished" || st === "failed" || st === "crashed") return 5;
+    return 2;
+  }
+  if (p === "stopping") return 6;
+  if (p === "done" || p === "failed" || p === "kept") return 7;
+  return -1;
+}
+const fmtMin = (s) => s == null ? "–" : (s < 60 ? `${Math.round(s)} 秒` : `${(s / 60).toFixed(1)} 分`);
+const fmtTime = (t) => t ? new Date(t * 1000).toLocaleString("zh-TW", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }) : "–";
+// rebuild an element only when its content changed: a click is never lost to the 5-second refresh
+const setHTML = (el, html) => { if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; return true; } return false; };
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+async function post(path, body) {
+  const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json", "X-Dashboard": "1" }, body: JSON.stringify(body || {}) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) alert(j.error || "失敗");
+  load();
+}
+function ask(text, fn) {
+  $("confirmText").textContent = text;
+  $("cYes").onclick = () => { $("confirm").close(); fn(); };
+  $("cNo").onclick = () => $("confirm").close();
+  $("confirm").showModal();
+}
+
+function renderAccount(s) {
+  const a = s.account || {};
+  $("units").textContent = a.units ?? "–";
+  $("rate").textContent = a.rate == null ? "–" : a.rate.toFixed(2);
+  const f = a.forecast || {};
+  const md = (iso) => { const [y, m, d] = iso.split("-"); return `${+m}/${+d}`; };
+  const ymd = (t) => { const d = new Date(t * 1000); return `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`; };
+  $("emptyAt").textContent = f.short ? "累積中" : f.empty_at ? ymd(f.empty_at) : (f.per_day === 0 ? "最近沒用" : "–");
+  $("nextRefill").textContent = f.next_refill ? `${md(f.next_refill)}（${f.days_to_refill} 天後）` : "未設定";
+  const lines = [];
+  if (f.per_day != null) {
+    lines.push(`最近 ${f.span_days < 1 ? Math.round(f.span_days * 24) + " 小時" : Math.round(f.span_days) + " 天"}用了 ${f.spent} 點，平均每天 ${f.per_day} 點` +
+               (f.short ? "（紀錄不到 3 天，剛好在跑批次時會算得偏高；累積幾天後才顯示用完日期）" : ""));
+    if (f.short && f.empty_at) lines.push(`如果一直照這段時間的用法：約 ${ymd(f.empty_at)} 用完`);
+    else if (f.left_at_refill != null) lines.push(f.empty_at && f.empty_at * 1000 < Date.parse(f.next_refill)
+      ? `⚠️ 照這個速度，${md(f.next_refill)} 發點數前就會用完`
+      : `照這個速度，到 ${md(f.next_refill)} 發點數時還剩約 ${f.left_at_refill} 點`);
+  } else lines.push("還沒有用量紀錄，網頁開著會自動累積");
+  for (const e of f.expiries || []) lines.push(f.known_grants
+      ? `${md(e.granted)} 發的點數約 ${ymd(Date.parse(e.expires) / 1000)} 到期（${f.expire_days} 天）`
+      : `${md(e.granted)} 如果有發點數，約 ${md(e.expires)} 到期（${f.expire_days} 天規則推算）`);
+  if (f.use_by_per_day != null) lines.push(`現在的 ${f.units} 點都是這次發的；要在到期前用完，平均每天用 ${f.use_by_per_day} 點（L4 約 ${(f.use_by_per_day / 2.73 * 60).toFixed(0)} 分鐘）`);
+  setHTML($("forecast"), lines.map(esc).join("<br>"));
+  const names = a.sessions || [];
+  let note = a.checked_at ? `查詢於 ${fmtTime(a.checked_at)}` : "查詢中…";
+  if (s.account_busy) note += "（更新中…）";
+  if (a.logged_in === false) note = "⚠️ 還沒登入 Colab（見 SETUP.md）";
+  if (a.error) note += `　⚠️ ${a.error}`;
+  if (a.active != null && a.active > names.length) note += `　⚠️ 帳號上有 ${a.active} 台機器，其中 ${a.active - names.length} 台不是這套程式開的`;
+  $("acctNote").textContent = note;
+  setHTML($("runtimes"), names.length ? names.map((n) => {
+    const busy = (s.runs || []).some((x) => x.runner_alive && (x.live || {}).session === n);
+    const left = busy ? "跑批次中" : "沒有批次在用";
+    return `<div class="rt"><span class="name">🟢 ${esc(n)}</span><span class="muted">${left}</span>
+            <button class="danger" data-stop="${esc(n)}">關機</button></div>`;
+  }).join("") : `<div class="muted">沒有開著的機器（不扣點）</div>`);
+  $("btnStopAll").hidden = names.length < 2;
+  document.querySelectorAll("[data-stop]").forEach((b) => b.onclick = () =>
+    ask(`關掉 ${b.dataset.stop}？上面正在跑的影片會中斷，還沒下載的會不見。`, () => post("/api/stop", { session: b.dataset.stop })));
+  setHTML($("actions"), (s.actions || []).slice(-4).reverse().map((x) => `<div>${fmtTime(x.t)} ${esc(x.msg)}</div>`).join(""));
+}
+
+function renderRun(s) {
+  const r = (s.runs || []).find((x) => x.out === s.selected);
+  if (!r) { $("runTitle").textContent = "目前沒有批次"; $("btnCancel").hidden = true; return; }
+  const L = r.live || {}, R = L.remote || {}, res = r.results || {};
+  const [label, cls] = PHASES[L.phase] || [L.phase || "未知", ""];
+  const END = ["done", "failed", "kept", "gave_up", "cancelled", "ended_done", "ended"];
+  const active = r.runner_alive && !END.includes(L.phase);
+  $("runTitle").textContent = `${r.name}`;
+  $("phasePill").textContent = r.runner_alive || !active ? label : `${label}（程式已不在執行）`;
+  $("phasePill").className = "pill " + cls;
+  $("btnCancel").hidden = !active;
+  $("btnCancel").onclick = () => ask("停止這批？會中斷生成並關機，已下載回來的影片會保留。", () => post("/api/cancel", { out: r.out }));
+
+  const si = stepIndex(r);
+  setHTML($("stepper"), STEPS.map((t, i) => `<span class="step ${i < si ? "done" : i === si ? "now" : ""}">${i + 1} ${t}</span>`).join(""));
+
+  let b = "";
+  if (L.phase === "waiting_gpu") {
+    b = `<div class="banner warn"><span class="grow">⏳ ${esc(L.gpu)} 沒有空位，已試 ${L.tries || 0} 次。下次 ${fmtTime(L.next_try)}，最晚等到 ${fmtTime(L.give_up)}（等待不扣點）</span>
+         <button class="primary" id="btnRetry">立即再試</button></div>`;
+  } else if (active && R.guard === false) {
+    b = `<div class="banner bad">⚠️ 機器上的自動關機程式沒在跑</div>`;
+  } else if (active && R.guard_minutes_left != null) {
+    b = `<div class="banner ok">🛡️ 機器最晚 ${R.guard_minutes_left} 分鐘後自動關機；這台電腦 20 分鐘沒聯絡也會自動關</div>`;
+  } else if (L.phase === "kept") {
+    b = `<div class="banner warn">⏸️ 機器留著等下一批，${fmtTime(L.keep_until)} 自動關機（留著時每小時照樣扣點）</div>`;
+  }
+  const err = L.error || res.error || R.error;
+  if (err && !active) b += `<div class="banner bad">❌ ${esc(String(err).slice(0, 400))}</div>`;
+  const shut = L.released ? "機器已關" : "若左邊還有開著的機器，可以按關機";
+  if (L.phase === "ended_done")
+    b += `<div class="banner ok">✅ 影片全部下載回來了。執行程式在 ${fmtTime(L.ended_at)} 收尾時被關掉（例如啟動它的終端機被關），${shut}。</div>`;
+  else if (L.phase === "ended")
+    b += `<div class="banner warn">執行程式在 ${fmtTime(L.ended_at)} 被關掉，這批沒做完。${shut}；用同一份 manifest 再跑會自動跳過已做好的。</div>`;
+  setHTML($("banner"), b);
+  if ($("btnRetry")) $("btnRetry").onclick = () => post("/api/retry", { out: r.out });
+
+  const gpuMin = L.gpu_since ? ((L.phase === "running" || L.phase === "uploading" ? s.now : L.updated) - L.gpu_since) : null;
+  setHTML($("meta"), [
+    ["GPU", L.gpu], ["機器", L.session || "–"], ["開始", fmtTime(L.started)],
+    ["GPU 已用", gpuMin != null ? fmtMin(gpuMin) : (res.minutes != null ? `${res.minutes} 分` : "–")],
+    ["遠端階段", R.stage || "–"],
+  ].map(([k, v]) => `<div><span>${k}</span>　${esc(v)}</div>`).join(""));
+
+  const jobs = {};
+  for (const [id, v] of Object.entries(res.jobs || {})) jobs[id] = Object.assign({}, v);
+  for (const [id, st] of Object.entries(L.jobs_status || {})) jobs[id] = Object.assign(jobs[id] || {}, { status: st });
+  for (const [id, t] of Object.entries(L.timing || {})) if (jobs[id] && jobs[id].seconds_used == null && t.start)
+    jobs[id].elapsed = ((t.end || (active ? s.now : L.updated)) - t.start);
+  if (R.step) for (const j of Object.values(jobs)) if (j.status === "running") j.progress = R.step.join("/");
+  const plan = L.jobs_planned || Object.keys(jobs).map((id) => ({ id }));
+  $("jobs").hidden = !plan.length;
+  setHTML($("jobs").querySelector("tbody"), plan.map((p) => {
+    const j = jobs[p.id] || {};
+    const st = { queued: "排隊", pending: "排隊", running: "生成中", done: "完成", failed: "失敗", error: "失敗", skipped: "跳過" }[j.status] || (j.status || "排隊");
+    let prog = "";
+    if (j.status === "running" && j.progress) {
+      const [a, n] = j.progress.split("/").map(Number);
+      prog = `<progress max="${n}" value="${a}"></progress> 第 ${j.progress} 步`;
+    } else if (j.status === "done") prog = (L.downloaded || []).includes(p.id) || r.videos.some((v) => v.name.startsWith(`${p.id}.`)) ? "✅ 已下載回電腦" : "下載中…";
+    else if (j.error) prog = `<span class="muted">${esc(String(j.error).slice(0, 120))}</span>`;
+    const t = j.seconds_used ?? j.elapsed;
+    const kind = { video: "影片", image: "圖片", tts: "配音" }[p.type] || p.type || "";
+    const spec = [kind, p.seconds != null ? `${p.seconds} 秒` : "", p.resolution || "", p.aspect || ""].filter(Boolean).join(" · ");
+    return `<tr><td>${esc(p.id)}</td><td class="muted">${esc(spec || "–")}</td>
+            <td>${st}</td><td>${prog}</td><td>${t != null ? fmtMin(t) : "–"}</td></tr>`;
+  }).join(""));
+
+  const vids = r.videos || [];
+  const key = vids.map((v) => v.name + v.bytes).join();
+  if ($("videos").dataset.key !== key + r.out) {
+    $("videos").dataset.key = key + r.out;
+    $("videos").innerHTML = vids.map((v) => `<figure><video controls preload="metadata"
+        src="/video?out=${encodeURIComponent(r.out)}&name=${encodeURIComponent(v.name)}"></video>
+        <figcaption>${esc(v.name)} · ${(v.bytes / 1048576).toFixed(1)} MB</figcaption></figure>`).join("");
+  }
+  const log = $("log"), text = (r.log || []).join("\n") || "–";
+  if (log.textContent !== text) {
+    log.textContent = text;
+    if ($("follow").checked) log.scrollTop = log.scrollHeight;
+  }
+}
+
+function renderHistory(s) {
+  const rs = s.runs || [];
+  if (!rs.length) return;
+  setHTML($("history"), rs.map((r) => {
+    const [label, cls] = PHASES[(r.live || {}).phase] || ["?", ""];
+    return `<button class="hist ${r.out === s.selected ? "sel" : ""}" data-out="${esc(r.out)}">
+      <span class="grow">${esc(r.name)}<br><span class="muted">${fmtTime((r.live || {}).started)} · ${r.videos.length} 支影片</span></span>
+      <span class="pill ${cls}">${label}</span></button>`;
+  }).join(""));
+  document.querySelectorAll(".hist").forEach((b) => b.onclick = () => { selected = b.dataset.out; load(); });
+}
+
+async function load() {
+  try {
+    const s = await (await fetch("/api/state" + (selected ? "?out=" + encodeURIComponent(selected) : ""))).json();
+    last = s;
+    renderAccount(s); renderRun(s); renderHistory(s);
+    $("clock").textContent = "更新於 " + new Date().toLocaleTimeString("zh-TW");
+  } catch (e) {
+    $("clock").textContent = "⚠️ 連不到 dashboard.py（關掉了嗎？）";
+  }
+}
+$("btnRefresh").onclick = () => post("/api/refresh");
+$("btnStopAll").onclick = () => ask("關掉這套程式開的所有機器？正在跑的影片會中斷。", () => post("/api/stop", { all: true }));
+$("btnCopy").onclick = () => navigator.clipboard.writeText($("log").textContent);
+load();
+setInterval(load, 5000);
+</script>
+</body>
+</html>

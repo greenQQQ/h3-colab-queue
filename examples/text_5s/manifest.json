@@ -1,0 +1,8 @@
+{
+  "gpu": "L4",
+  "jobs": [
+    {"id": "cat_window", "type": "video", "mode": "text",
+     "prompt": "A ginger cat sits on a sunny windowsill and slowly turns its head toward the camera, then blinks. Soft morning light fills the room. The camera holds a static shot throughout. Gentle ambient room sound with distant birdsong.",
+     "seconds": 5, "aspect": "9:16", "resolution": "480P", "seed": 42}
+  ]
+}
