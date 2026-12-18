@@ -343,6 +343,14 @@ def run(args):
         sys.exit("✅ 全部都已經做好了，這次不用開機（要重做加 --redo <id> 或 --force）")
     print(f"🎬 這次要做 {len(make)} 個：{'、'.join(make)}", flush=True)
     videos = [i for i in make if next(j for j in raw["jobs"] if j["id"] == i).get("type") == "video"]
+    if args.dry_run:
+        for j in raw["jobs"]:
+            if j["id"] in make:
+                spec = " ".join(str(j[k]) for k in ("type", "mode", "seconds", "aspect", "resolution") if k in j)
+                print(f"   - {j['id']}: {spec}", flush=True)
+        print(f"✅ manifest 檢查通過（GPU {gpu}），沒有開機。確認後拿掉 --dry-run 再送"
+              + ("，兩支以上影片要加 --confirmed" if len(videos) >= 2 else "") + "。", flush=True)
+        return
     if len(videos) >= 2 and not args.confirmed:
         sys.exit("這次要做兩支以上的影片，先跟使用者確認規格（解析度、直式或橫式、秒數），確認後加 --confirmed 再送。")
     if not Q.token_ok():
@@ -487,6 +495,7 @@ def main():
     r.add_argument("--redo", help="這幾個一定重做，逗號分隔；舊檔改名保留")
     r.add_argument("--only", help="只做這幾個，逗號分隔（它們用到的前面成品會一起帶上）")
     r.add_argument("--force", action="store_true", help="全部重做；舊檔改名保留")
+    r.add_argument("--dry-run", action="store_true", help="只檢查 manifest、列出這次要做的，不開機")
     r.add_argument("--confirmed", action="store_true", help="兩支以上影片：使用者已經確認過規格")
     r.add_argument("--with-pictures", action="store_true", help="傳給 h3run.py：這次也下載生圖模型")
     r.add_argument("--probe-seconds", type=float, default=180, help=argparse.SUPPRESS)

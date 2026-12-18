@@ -13,6 +13,22 @@
 | 不知道現在跑到哪 | 本機狀態網頁：排隊狀態、7 個步驟、每支進度、影片播放、關機按鈕、點數預估 |
 | 跑到一半停了，要補做 | 同一份 manifest 再跑：已經做好的自動跳過；`--redo` 指名重做（舊檔改名保留） |
 
+## 最簡單的用法：把網址丟給你的 AI
+在 Claude Code、Codex、Antigravity 這類會執行指令的 AI 裡貼上：
+
+> 用 https://github.com/greenQQQ/h3-colab-queue 幫我在 Colab 上做 H3 影片
+
+AI 會照 `AGENTS.md` 帶你走完：
+1. 問你要放在哪個資料夾，下載本專案和松音的程式。
+2. 缺少工具時，告訴你要裝什麼。
+3. 給你一個 Google 登入連結。你用 AI Pro 帳號登入，把代碼貼回對話。
+4. 問你要做什麼、素材在哪、規格和預算。
+5. 寫好設定、給你確認後才開機。
+
+你只需要給它**素材的檔案路徑**和**登入代碼**。登入檔 `token.json` 是程式自己產生、自己讀的，不用交給 AI。
+
+下面是自己動手的做法。
+
 ## 需要
 - Google AI Pro（含 Colab 運算單元）
 - Windows、macOS 或 Linux，有 [git](https://git-scm.com/downloads)、[uv](https://docs.astral.sh/uv/getting-started/installation/)、Python 3.10 以上
@@ -56,6 +72,7 @@ python h3q.py run examples/text_5s/manifest.json --wait-fast
 | `--max-minutes` | 150 | 整批時間上限；機器上的保護再多給 10 分鐘。大批次要設夠 |
 | `--heartbeat-minutes` | 20 | 這台電腦幾分鐘沒聯絡，機器就自己關 |
 | `--stall-minutes` | 25 | 幾分鐘完全沒進度就判定卡住 |
+| `--dry-run` | 關 | 只檢查 manifest、列出這次要做的，不開機 |
 | `--redo a,b` | | 這幾個一定重做；舊檔改名成 `a_舊_<月日-時分>.mp4` 留著 |
 | `--only a,b` | | 只做這幾個（它們用 `@id` 用到的前面成品會一起帶上，已經做好的照樣跳過） |
 | `--force` | | 全部重做（舊檔改名保留） |
@@ -101,4 +118,7 @@ A companion for [dseditor/h3-colab-skill](https://github.com/dseditor/h3-colab-s
 (retries on 503, waiting is free), starts a guard on the VM that releases the runtime if your computer goes silent
 or the batch runs over time, stops stalled batches, skips finished jobs, and shows a local status page.
 The generation itself is done by h3-colab-skill's `h3run.py`, which `python h3q.py setup` downloads from its GitHub.
+Easiest start: give this repo's URL to an AI coding agent (Claude Code, Codex, Antigravity…). `AGENTS.md` tells it to
+install everything, walk you through the Google sign-in (you paste back a one-time code), ask what to make, and get
+your OK before any GPU is opened.
 Not affiliated with dseditor. See NOTICE.md for credits and licenses. MIT License.

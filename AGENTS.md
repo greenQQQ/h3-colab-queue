@@ -3,6 +3,25 @@
 先讀 `README.md`。生成的規則、manifest 寫法、提示詞寫法全部照 h3-colab-skill：
 `vendor/h3-colab-skill/h3-multimodal-colab/SKILL.md` 和 `references/`（沒有 `vendor/` 就先 `python h3q.py setup`）。
 
+## 使用者只丟給你這個 GitHub 網址時
+使用者可能什麼都還沒裝。照順序帶他做完，每一步做完再進下一步；能自己跑的指令就自己跑，不要叫使用者打指令。
+
+1. **放哪裡**：問使用者要把專案放在哪個資料夾（沒意見就用家目錄下的 `h3-colab-queue`），然後 `git clone`。
+2. **工具**：檢查 `git`、`uv`、`python --version`（3.10 以上）。缺什麼就告訴使用者要裝什麼、給官方下載連結，裝好再繼續。
+3. **下載松音的程式**：`python h3q.py setup`。它會裝 colab-cli，並把 h3-colab-skill 下載到 `vendor/`。接著讀 `vendor/h3-colab-skill/h3-multimodal-colab/SKILL.md`。
+4. **登入 Colab**：先跑 `python h3q.py check`。已經登入（例如用過松音的技能）就跳過這步。沒登入的話：
+   - 你跑 `python vendor/h3-colab-skill/h3-multimodal-colab/scripts/colab_login.py url`，把印出的連結給使用者。
+   - 請使用者用**有 Google AI Pro 的帳號**登入、按允許，把頁面上的代碼貼回對話。
+   - 你跑 `colab_login.py code <代碼>`，再跑一次 `check`。
+   - 登入檔 `token.json` 是程式自己產生、自己讀的。**不要向使用者要這個檔案、不要打開它、不要問它放在哪裡**。
+5. **問要做什麼**，一次問清楚：
+   - 要圖片、影片、對嘴影片，還是配音？
+   - 有哪些素材：角色參考圖、首幀圖、音樂或人聲檔。請使用者給**檔案路徑**，你自己去讀。
+   - 規格：直式或橫式、幾秒、解析度、幾支。
+   - 預算：`check` 會顯示目前剩多少點，告訴使用者這批大概用幾點。
+6. **寫 manifest**：照 SKILL.md 和 `references/manifest.md` 寫在使用者的素材資料夾旁邊。先用 `--dry-run` 驗證，再把摘要給使用者看，確認後才送出。
+7. **送出和回報**：照下面「送出前」以後的規則。順便告訴使用者可以開狀態網頁（`python dashboard.py`）看進度。
+
 ## 送出前
 - 先 `python h3q.py check`：已登入、運算單元夠、沒有忘記關的機器。
 - 兩支以上的影片，先跟使用者確認規格（解析度、直式或橫式、秒數），確認後才加 `--confirmed`。
