@@ -9,6 +9,7 @@
 !/LICENSE
 !/tests/
 !/examples/
+!/docs/
 examples/**/out/
 examples/**/inputs/
 **/.h3q_*
