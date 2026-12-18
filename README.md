@@ -20,7 +20,7 @@
 
 ## 安裝
 ```
-git clone <這個 repo 的網址> h3-colab-queue
+git clone https://github.com/greenQQQ/h3-colab-queue.git
 cd h3-colab-queue
 python h3q.py setup
 ```
